@@ -1,0 +1,37 @@
+// ATUALIZAÇÃO PARA SUPORTE AM / PM
+// No Apps Script, substitua dentro da função registrarVoto:
+//
+// const suporte = normalizarSimNao(dados.suporte);
+//
+// por:
+//
+// const suporte = normalizarSuporte(dados.suporte);
+//
+// Depois cole esta função no final do Apps Script:
+
+function normalizarSuporte(valor) {
+  const texto = String(valor || "").trim().toLowerCase();
+
+  if (texto === "am" || texto === "suporte am" || texto === "suporte_am") {
+    return "AM";
+  }
+
+  if (texto === "pm" || texto === "suporte pm" || texto === "suporte_pm") {
+    return "PM";
+  }
+
+  if (
+    texto === "sim" ||
+    texto === "true" ||
+    texto === "1" ||
+    texto === "yes" ||
+    texto === "on"
+  ) {
+    return "AM";
+  }
+
+  return "Não";
+}
+
+// A coluna Suporte da aba VOTOS passará a receber:
+// AM, PM ou Não

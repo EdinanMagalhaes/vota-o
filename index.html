@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <title>Votação Motoristas • CoopMetro</title>
+  <meta name="theme-color" content="#052d21" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Votação SGO3" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --green-950:#052d21; --green-900:#063d2c; --green-800:#07543b; --green-700:#08764e;
+      --green-600:#0a9b65; --green-500:#12b977; --green-100:#e7f8ef; --green-50:#f5fbf8;
+      --text:#14221b; --muted:#66766d; --line:#dce9e2; --danger:#b42318; --warning:#b54708;
+      --shadow:0 18px 45px rgba(6,61,44,.14);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,rgba(17,185,119,.18),transparent 34%),linear-gradient(145deg,#f9fffb 0%,#edf8f2 50%,#fff 100%);color:var(--text);overflow-x:hidden;padding-bottom:92px}
+    button,input,textarea,select{font:inherit;font-size:16px} button{cursor:pointer;border:0}
+    .app{width:100%;max-width:520px;margin:0 auto;min-height:100vh;padding:16px 14px 20px}
+    .top-card{background:linear-gradient(135deg,var(--green-950),var(--green-700));color:white;border-radius:28px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:14px}
+    .top-card:after{content:"";position:absolute;width:170px;height:170px;border-radius:999px;right:-70px;top:-70px;border:30px solid rgba(255,255,255,.08)}
+    .brand-row{position:relative;z-index:1;display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .brand-left{display:flex;gap:10px;align-items:center;min-width:0} .logo{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-weight:950;font-size:22px;flex:0 0 46px}
+    .brand-title{min-width:0} .brand-title strong{display:block;font-size:17px;line-height:1.08;letter-spacing:-.04em} .brand-title span{display:block;color:rgba(255,255,255,.72);font-size:12px;font-weight:750;margin-top:3px}
+    .status-dot{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:950;color:#dffbea} .status-dot:before{content:"";width:8px;height:8px;border-radius:999px;background:#3ee58f;box-shadow:0 0 0 5px rgba(62,229,143,.12)}
+    .date-pill{position:relative;z-index:1;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px}
+    .date-pill small{display:block;color:rgba(255,255,255,.7);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:900} .date-pill strong{font-size:18px;letter-spacing:-.04em}
+    .section{display:none} .section.active{display:block} .card{background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px;backdrop-filter:blur(10px)}
+    .section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px} .section-title h2{margin:0;color:var(--green-900);font-size:22px;letter-spacing:-.06em;line-height:1.05} .section-title p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.45;font-weight:650}
+    label{display:grid;gap:7px;color:#102439;font-size:13px;font-weight:900;margin-bottom:12px} input,select,textarea{width:100%;border:1px solid #cdd9e5;border-radius:15px;padding:13px 14px;color:#1f2937;background:#fff;outline:none;transition:.16s ease;min-height:48px;font-weight:600} textarea{min-height:90px;resize:vertical;line-height:1.45} input:focus,select:focus,textarea:focus{border-color:var(--green-600);box-shadow:0 0 0 4px rgba(10,155,101,.12)}
+    .driver-summary{border:1px solid rgba(10,155,101,.28);background:linear-gradient(180deg,#fff,var(--green-50));border-radius:20px;padding:14px;display:grid;gap:8px;margin-bottom:14px} .driver-summary strong{color:var(--green-900);font-size:17px;letter-spacing:-.03em} .driver-summary span{color:var(--muted);font-size:13px;font-weight:800;line-height:1.35}
+    .mini-link{width:fit-content;background:#fff;border:1px solid var(--line);color:var(--green-800);border-radius:12px;padding:9px 11px;font-size:12px;font-weight:950}
+    .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px} .choice-btn{border:1px solid var(--line);background:#fff;color:var(--green-900);border-radius:18px;min-height:86px;padding:12px 8px;display:grid;gap:6px;place-items:center;font-weight:950;transition:.16s ease} .choice-btn small{color:var(--muted);font-size:11px;font-weight:850} .choice-btn.active{background:linear-gradient(135deg,var(--green-900),var(--green-500));color:#fff;border-color:transparent;box-shadow:0 16px 30px rgba(8,118,78,.22);transform:translateY(-1px)} .choice-btn.active small{color:rgba(255,255,255,.78)}
+    .support-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px} .support-btn{min-height:54px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--green-900);font-weight:950} .support-btn.active{background:var(--green-100);border-color:rgba(10,155,101,.25);color:var(--green-900)}
+    .btn{width:100%;min-height:52px;border-radius:16px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:8px;transition:.16s ease;margin-top:10px} .btn:active{transform:scale(.99)} .btn.primary{background:linear-gradient(135deg,var(--green-900),var(--green-500));color:#fff;box-shadow:0 16px 32px rgba(8,118,78,.24)} .btn.blue{background:linear-gradient(135deg,#0b3f9c,#175cd3);color:#fff} .btn.ghost{background:#fff;color:var(--green-900);border:1px solid var(--line)} .btn.danger{background:#fff0f0;color:var(--danger);border:1px solid #ffd6d6} .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,calc(100% - 22px));background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:24px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 18px 50px rgba(6,61,44,.2);z-index:40;backdrop-filter:blur(16px)} .nav-btn{min-height:54px;border-radius:18px;background:transparent;color:var(--muted);font-weight:950;font-size:13px;display:grid;place-items:center;gap:2px} .nav-btn span{font-size:18px;line-height:1} .nav-btn.active{background:linear-gradient(135deg,var(--green-900),var(--green-600));color:#fff}
+    .modal-overlay{position:fixed;inset:0;background:rgba(6,61,44,.54);display:none;align-items:center;justify-content:center;padding:16px;z-index:80} .modal-overlay.show{display:flex} .modal{width:min(480px,100%);background:#fff;border-radius:28px;padding:20px;box-shadow:0 35px 90px rgba(0,0,0,.28);max-height:calc(100vh - 32px);overflow:auto} .modal h3{margin:0 0 8px;color:var(--green-900);font-size:24px;letter-spacing:-.06em} .modal p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55;font-weight:650}
+    .success-icon{width:70px;height:70px;border-radius:999px;background:var(--green-100);color:var(--green-800);display:grid;place-items:center;font-size:38px;margin:0 auto 14px} .confirm-list{display:grid;gap:9px;margin:14px 0} .confirm-item{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--green-50);border-radius:14px;padding:10px} .confirm-item small{color:var(--muted);font-weight:850} .confirm-item strong{text-align:right;color:var(--green-900)}
+    .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(480px,calc(100% - 28px));background:var(--green-900);color:#fff;border-radius:17px;padding:13px 15px;box-shadow:0 18px 45px rgba(0,0,0,.22);font-size:13px;font-weight:850;display:none;z-index:100} .toast.show{display:block}
+    .admin-lock{display:grid;gap:12px} .results-area{display:none} .results-area.show{display:block} .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px} .metric{border:1px solid var(--line);background:linear-gradient(180deg,#fff,var(--green-50));border-radius:18px;padding:14px} .metric small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:950;margin-bottom:6px} .metric strong{display:block;color:var(--green-900);font-size:28px;letter-spacing:-.06em;line-height:1}
+    .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px} .driver-list{display:grid;gap:10px} .driver-card{border:1px solid var(--line);background:#fff;border-radius:20px;padding:14px;box-shadow:0 10px 24px rgba(6,61,44,.06)} .driver-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px} .driver-head strong{color:var(--green-900);font-size:16px;letter-spacing:-.03em} .driver-head span{color:var(--muted);font-size:12px;font-weight:850;text-align:right} .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px} .chip{display:inline-flex;padding:7px 9px;border-radius:999px;background:var(--green-100);color:var(--green-800);font-size:11px;font-weight:950} .chip.no{background:#fff0f0;color:var(--danger)}
+    .copy-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px} .copy-actions button{min-height:40px;border-radius:12px;background:#f8fbf9;border:1px solid var(--line);color:var(--green-900);font-size:11px;font-weight:950}
+    .file-input{display:none} .info-box{background:#fff4e5;border:1px solid #ffd8a8;border-radius:17px;padding:12px;color:#663c00;font-size:13px;line-height:1.45;font-weight:750;margin-bottom:12px} .list-copy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px} .hidden-frame{display:none;width:0;height:0;border:0} .small-note{font-size:12px;color:var(--muted);line-height:1.45;font-weight:700;text-align:center;margin:12px 0 0} .credits{text-align:center;color:var(--muted);font-size:11px;font-weight:800;margin-top:18px;padding-bottom:4px}
+  
+    /* Mobile premium refinements */
+    html, body{
+      width:100%;
+      max-width:100%;
+      overscroll-behavior-y:contain;
+      -webkit-text-size-adjust:100%;
+      touch-action:manipulation;
+    }
+
+    body{
+      padding-bottom:calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .app{
+      max-width:430px;
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+    }
+
+    .card,
+    .top-card{
+      width:100%;
+      max-width:100%;
+    }
+
+    input,
+    select,
+    textarea,
+    button{
+      font-size:16px !important;
+    }
+
+    .bottom-nav{
+      width:min(430px, calc(100% - 18px));
+      bottom:calc(10px + env(safe-area-inset-bottom));
+      grid-template-columns:1fr 1fr;
+      background:rgba(255,255,255,.96);
+    }
+
+    .nav-btn{
+      position:relative;
+      overflow:hidden;
+      color:var(--green-800);
+      background:linear-gradient(180deg,#ffffff,#f4fbf7);
+      border:1px solid rgba(10,155,101,.10);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+    }
+
+    .nav-btn.active{
+      background:linear-gradient(135deg,var(--green-950),var(--green-600)) !important;
+      color:#ffffff !important;
+      border-color:rgba(255,255,255,.18);
+      box-shadow:0 14px 28px rgba(8,118,78,.22), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+
+    .nav-btn.active::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(120deg,transparent 0%,rgba(255,255,255,.34) 42%,transparent 62%);
+      transform:translateX(-120%) skewX(-18deg);
+      animation:navShine 2.7s ease-in-out infinite;
+      pointer-events:none;
+    }
+
+    .btn,
+    .choice-btn,
+    .support-btn,
+    .mini-link,
+    .copy-actions button,
+    .nav-btn{
+      position:relative;
+      overflow:hidden;
+      transform:translateZ(0);
+      -webkit-user-select:none;
+      user-select:none;
+    }
+
+    .btn::after,
+    .choice-btn::after,
+    .support-btn::after,
+    .mini-link::after,
+    .copy-actions button::after{
+      content:"";
+      position:absolute;
+      top:-45%;
+      left:-85%;
+      width:48%;
+      height:190%;
+      background:linear-gradient(105deg, transparent 0%, rgba(255,255,255,.18) 35%, rgba(255,255,255,.78) 50%, rgba(255,255,255,.18) 65%, transparent 100%);
+      transform:skewX(-24deg);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .btn:active,
+    .choice-btn:active,
+    .support-btn:active,
+    .mini-link:active,
+    .copy-actions button:active,
+    .nav-btn:active{
+      transform:scale(.975) translateY(1px);
+      filter:saturate(1.08) contrast(1.03);
+    }
+
+    .btn:active::after,
+    .choice-btn:active::after,
+    .support-btn:active::after,
+    .mini-link:active::after,
+    .copy-actions button:active::after{
+      opacity:1;
+      animation:knifeShine .46s ease-out forwards;
+    }
+
+    .choice-btn.active{
+      background:linear-gradient(135deg,var(--green-950),var(--green-500)) !important;
+      border-color:rgba(255,255,255,.12);
+      color:#fff !important;
+    }
+
+    .support-btn.active{
+      background:linear-gradient(135deg,var(--green-900),var(--green-500)) !important;
+      color:#fff !important;
+      border-color:transparent !important;
+      box-shadow:0 12px 24px rgba(8,118,78,.18);
+    }
+
+    .support-btn.active,
+    .support-btn.active small,
+    .support-btn.active b{
+      color:#fff !important;
+    }
+
+    .btn.primary,
+    .btn.blue{
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:0 16px 32px rgba(8,118,78,.24), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+
+    .btn.ghost{
+      box-shadow:0 10px 22px rgba(6,61,44,.06), inset 0 1px 0 rgba(255,255,255,.9);
+    }
+
+    @keyframes knifeShine{
+      from{left:-85%;}
+      to{left:145%;}
+    }
+
+    @keyframes navShine{
+      0%, 52%{transform:translateX(-130%) skewX(-18deg);}
+      72%, 100%{transform:translateX(130%) skewX(-18deg);}
+    }
+
+    @media(max-width:430px){
+      .app{
+        max-width:100%;
+        padding-top:12px;
+      }
+
+      .top-card{
+        border-radius:24px;
+        padding:16px;
+      }
+
+      .card{
+        border-radius:24px;
+        padding:16px;
+      }
+
+      .choice-grid{
+        gap:8px;
+      }
+
+      .choice-btn{
+        min-height:78px;
+        padding:10px 6px;
+      }
+
+      .choice-btn b{
+        font-size:15px;
+      }
+
+      .choice-btn small{
+        font-size:10px;
+      }
+
+      .metrics{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .copy-actions{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media(max-width:350px){
+      .brand-title strong{
+        font-size:15px;
+      }
+
+      .brand-title span{
+        font-size:11px;
+      }
+
+      .logo{
+        width:42px;
+        height:42px;
+        flex-basis:42px;
+      }
+
+      .choice-btn{
+        min-height:72px;
+      }
+
+      .bottom-nav{
+        width:calc(100% - 14px);
+        padding:7px;
+      }
+
+      .nav-btn{
+        min-height:50px;
+        font-size:12px;
+      }
+    }
+
+  
+    .support-three{
+      grid-template-columns:1fr 1fr 1fr !important;
+    }
+
+    .support-three .support-btn{
+      min-height:58px;
+      font-size:13px !important;
+      padding:9px 6px;
+      line-height:1.15;
+    }
+
+    .metrics-operacional{
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+
+    @media(max-width:360px){
+      .support-three{
+        gap:7px;
+      }
+
+      .support-three .support-btn{
+        font-size:12px !important;
+        min-height:54px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-card">
+      <div class="brand-row"><div class="brand-left"><div class="logo">D</div><div class="brand-title"><strong>Votação Diária</strong><span>Disponibilidade • CoopMetro SGO3</span></div></div><span class="status-dot">Online</span></div>
+      <div class="date-pill"><div><small>Data da votação</small><strong id="topDataVotacao">Hoje</strong></div><div style="text-align:right"><small>Status</small><strong id="topStatus">Aberta</strong></div></div>
+    </header>
+    <main>
+      <section id="tab-votacao" class="section active">
+        <div class="card">
+          <div class="section-title"><div><h2>Registrar disponibilidade</h2><p>Marque os ciclos que você consegue trabalhar hoje. Seus dados ficam salvos neste celular.</p></div></div>
+          <div id="driverSummary" class="driver-summary" style="display:none"><strong id="driverHello">Olá</strong><span id="driverDetails"></span><button class="mini-link" type="button" onclick="abrirCadastro(true)">Alterar meus dados</button></div>
+          <div id="missingDriverBox" class="info-box" style="display:none">Antes de votar, cadastre seu nome, placa e tipo de veículo. Isso será solicitado apenas uma vez neste celular.</div>
+          <label>Ciclos disponíveis
+            <div class="choice-grid"><button type="button" class="choice-btn" data-cycle="AM" onclick="toggleCycle('AM')">☀️ <b>AM</b><small>Manhã</small></button><button type="button" class="choice-btn" data-cycle="PM" onclick="toggleCycle('PM')">🌤️ <b>PM</b><small>Tarde</small></button><button type="button" class="choice-btn" data-cycle="SD" onclick="toggleCycle('SD')">🌙 <b>SD</b><small>Extra</small></button></div>
+          </label>
+          <label>Disponível para suporte?
+            <div class="support-row support-three">
+              <button type="button" class="support-btn active" id="supportNo" onclick="setSupport('Não')">Não</button>
+              <button type="button" class="support-btn" id="supportAM" onclick="setSupport('AM')">Suporte AM</button>
+              <button type="button" class="support-btn" id="supportPM" onclick="setSupport('PM')">Suporte PM</button>
+            </div>
+          </label>
+          <label>Observação opcional<textarea id="obsVoto" placeholder="Ex: disponível o dia todo, preferência PM, pode apoiar..."></textarea></label>
+          <button class="btn primary" type="button" onclick="enviarVoto()">Enviar voto</button><p class="small-note">Você pode votar novamente no mesmo dia. O sistema atualiza seu voto anterior na planilha.</p>
+        </div><div class="credits">Feito por Edinan Magalhães • DispatcherDesk Votação</div>
+      </section>
+      <section id="tab-resultados" class="section">
+        <div class="card">
+          <div class="section-title"><div><h2>Resultados</h2><p>Área protegida para importar o CSV exportado da planilha e visualizar tudo formatado.</p></div></div>
+          <div id="adminLock" class="admin-lock"><label>Senha do dispatcher<input id="adminPassword" type="password" placeholder="Digite a senha" /></label><button class="btn blue" type="button" onclick="desbloquearResultados()">Entrar</button></div>
+          <div id="resultsArea" class="results-area">
+            <div class="info-box">Importe o CSV exportado da aba VOTOS. O sistema vai contar AM, PM, SD, Suporte e separar os motoristas em cards.</div>
+            <button class="btn primary" type="button" onclick="baixarCSVPlanilha()">Baixar CSV da planilha</button>
+            <div class="btn-row"><label class="btn ghost" style="margin:0">Importar CSV<input class="file-input" type="file" id="csvInput" accept=".csv,text/csv" onchange="importarCSV(event)" /></label><button class="btn danger" type="button" style="margin:0" onclick="limparResultados()">Zerar visualização</button></div>
+            <label style="margin-top:12px">Data da nova votação<input id="novaDataVotacao" type="date" /></label><button class="btn ghost" type="button" onclick="salvarDataLocal()">Salvar data local</button>
+            <div class="metrics metrics-operacional">
+              <div class="metric"><small>Total</small><strong id="metricTotal">0</strong></div>
+              <div class="metric"><small>AM</small><strong id="metricAM">0</strong></div>
+              <div class="metric"><small>PM</small><strong id="metricPM">0</strong></div>
+              <div class="metric"><small>SD</small><strong id="metricSD">0</strong></div>
+              <div class="metric"><small>Suporte AM</small><strong id="metricSuporteAM">0</strong></div>
+              <div class="metric"><small>Suporte PM</small><strong id="metricSuportePM">0</strong></div>
+            </div>
+            <div class="filters"><select id="filterCycle" onchange="renderResultados()"><option value="">Todos</option><option value="AM">AM</option><option value="PM">PM</option><option value="SD">SD</option><option value="SUPORTE_AM">Suporte AM</option><option value="SUPORTE_PM">Suporte PM</option></select><select id="filterVehicle" onchange="renderResultados()"><option value="">Todos veículos</option><option value="Utilitário">Utilitário</option><option value="Passeio">Passeio</option><option value="VUC">VUC</option></select></div>
+            <label>Buscar motorista ou placa<input id="searchResults" placeholder="Digite nome ou placa..." oninput="renderResultados()" /></label>
+            <div class="list-copy-grid">
+              <button class="btn ghost" type="button" onclick="copiarLista('AM')">Copiar AM</button>
+              <button class="btn ghost" type="button" onclick="copiarLista('PM')">Copiar PM</button>
+              <button class="btn ghost" type="button" onclick="copiarLista('SD')">Copiar SD</button>
+              <button class="btn ghost" type="button" onclick="copiarLista('SUPORTE_AM')">Copiar Suporte AM</button>
+              <button class="btn ghost" type="button" onclick="copiarLista('SUPORTE_PM')">Copiar Suporte PM</button>
+            </div>
+            <div id="driverList" class="driver-list" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="bottom-nav"><button class="nav-btn active" data-tab="votacao" onclick="showTab('votacao')"><span>🗳️</span>Votação</button><button class="nav-btn" data-tab="resultados" onclick="showTab('resultados')"><span>📊</span>Resultados</button></nav>
+  <div class="modal-overlay" id="driverModal"><div class="modal"><h3>Identificação do motorista</h3><p>Informe seus dados uma vez. Nas próximas votações, o sistema já puxa automaticamente neste celular.</p><label>Nome completo<input id="cadNome" placeholder="Digite seu nome completo" autocomplete="name" /></label><label>Placa do veículo<input id="cadPlaca" placeholder="Ex: ABC1D23" autocomplete="off" maxlength="8" style="text-transform:uppercase" /></label><label>Tipo de veículo<select id="cadTipo"><option value="">Selecione</option><option>Utilitário</option><option>Passeio</option><option>VUC</option></select></label><button class="btn primary" type="button" onclick="salvarMotorista()">Salvar meus dados</button></div></div>
+  <div class="modal-overlay" id="confirmModal"><div class="modal"><div class="success-icon">✓</div><h3 style="text-align:center">Voto enviado!</h3><p style="text-align:center">Sua disponibilidade foi registrada. Confira abaixo os dados enviados.</p><div class="confirm-list" id="confirmList"></div><button class="btn primary" type="button" onclick="fecharConfirmacao()">Fechar</button></div></div>
+  <iframe name="submitFrame" id="submitFrame" class="hidden-frame"></iframe>
+  <form id="voteForm" method="GET" action="https://script.google.com/macros/s/AKfycbxZHtO1d7-EGufgny07nZXunXHqt9ix8oleH2mSvGEDQb_DzfOT6Uc5OUpgmOotV0Q0/exec" target="submitFrame" style="display:none"><input name="action" value="votar" /><input name="dataVotacao" id="formDataVotacao" /><input name="nomeCompleto" id="formNome" /><input name="placa" id="formPlaca" /><input name="tipoVeiculo" id="formTipo" /><input name="am" id="formAM" /><input name="pm" id="formPM" /><input name="sd" id="formSD" /><input name="suporte" id="formSuporte" /><input name="observacao" id="formObs" /></form>
+  <div class="toast" id="toast"></div>
+  <script>
+    const STORAGE_DRIVER="votacao_coopmetro_motorista_v1",STORAGE_ADMIN="votacao_coopmetro_admin_v1",STORAGE_DATE="votacao_coopmetro_data_local_v1",STORAGE_RESULTS="votacao_coopmetro_resultados_csv_v1";
+    const ADMIN_PASSWORD="1234"; const state={cycles:new Set(),support:"Não",driver:null,dataVotacao:"",resultados:[]};
+    document.addEventListener("DOMContentLoaded",()=>{initDate();loadDriver();loadResults();document.getElementById("novaDataVotacao").value=toInputDate(state.dataVotacao);if(localStorage.getItem(STORAGE_ADMIN)==="ok"){document.getElementById("adminLock").style.display="none";document.getElementById("resultsArea").classList.add("show");}});
+    function initDate(){const saved=localStorage.getItem(STORAGE_DATE);state.dataVotacao=saved||formatDateBR(new Date());topDataVotacao.textContent=state.dataVotacao;topStatus.textContent="Aberta";}
+    function showTab(tab){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active");document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));window.scrollTo({top:0,behavior:"smooth"});}
+    function abrirCadastro(edit=false){if(edit&&state.driver){cadNome.value=state.driver.nome||"";cadPlaca.value=state.driver.placa||"";cadTipo.value=state.driver.tipo||"";}driverModal.classList.add("show");}
+    function loadDriver(){try{state.driver=JSON.parse(localStorage.getItem(STORAGE_DRIVER)||"null");}catch(e){state.driver=null}renderDriver();if(!state.driver)abrirCadastro();}
+    function renderDriver(){if(!state.driver){driverSummary.style.display="none";missingDriverBox.style.display="block";return}missingDriverBox.style.display="none";driverSummary.style.display="grid";driverHello.textContent="Olá, "+firstName(state.driver.nome);driverDetails.textContent="Placa: "+state.driver.placa+" • "+state.driver.tipo;}
+    function salvarMotorista(){const nome=cadNome.value.trim(),placa=cadPlaca.value.trim().toUpperCase(),tipo=cadTipo.value;if(!nome||!placa||!tipo)return toastMsg("Preencha nome, placa e tipo de veículo.");state.driver={nome,placa,tipo};localStorage.setItem(STORAGE_DRIVER,JSON.stringify(state.driver));driverModal.classList.remove("show");renderDriver();toastMsg("Dados salvos neste celular.");}
+    function toggleCycle(cycle){state.cycles.has(cycle)?state.cycles.delete(cycle):state.cycles.add(cycle);document.querySelectorAll(".choice-btn").forEach(btn=>btn.classList.toggle("active",state.cycles.has(btn.dataset.cycle)));}
+    function setSupport(value){
+      state.support=value;
+      supportNo.classList.toggle("active",value==="Não");
+      supportAM.classList.toggle("active",value==="AM");
+      supportPM.classList.toggle("active",value==="PM");
+    }
+    function enviarVoto(){if(!state.driver){abrirCadastro();return}if(state.cycles.size===0)return toastMsg("Selecione pelo menos um ciclo: AM, PM ou SD.");const obs=obsVoto.value.trim();formDataVotacao.value=state.dataVotacao;formNome.value=state.driver.nome;formPlaca.value=state.driver.placa;formTipo.value=state.driver.tipo;formAM.value=state.cycles.has("AM")?"Sim":"Não";formPM.value=state.cycles.has("PM")?"Sim":"Não";formSD.value=state.cycles.has("SD")?"Sim":"Não";formSuporte.value=state.support;formObs.value=obs;voteForm.submit();const ciclos=Array.from(state.cycles).join(", ");showConfirmation({data:state.dataVotacao,nome:state.driver.nome,placa:state.driver.placa,tipo:state.driver.tipo,ciclos,suporte:state.support});toastMsg("Voto enviado para a planilha.");}
+    function showConfirmation(voto){confirmList.innerHTML=[["Data",voto.data],["Motorista",voto.nome],["Placa",voto.placa],["Veículo",voto.tipo],["Ciclos",voto.ciclos],["Suporte",voto.suporte]].map(([k,v])=>`<div class="confirm-item"><small>${escapeHtml(k)}</small><strong>${escapeHtml(v)}</strong></div>`).join("");confirmModal.classList.add("show");}
+    function fecharConfirmacao(){confirmModal.classList.remove("show");}
+    function desbloquearResultados(){if(adminPassword.value.trim()!==ADMIN_PASSWORD)return toastMsg("Senha incorreta.");localStorage.setItem(STORAGE_ADMIN,"ok");adminLock.style.display="none";resultsArea.classList.add("show");toastMsg("Área de resultados liberada.");}
+    function salvarDataLocal(){const value=novaDataVotacao.value;if(!value)return toastMsg("Escolha uma data.");state.dataVotacao=formatInputDateBR(value);localStorage.setItem(STORAGE_DATE,state.dataVotacao);topDataVotacao.textContent=state.dataVotacao;toastMsg("Data local salva.");}
+    function baixarCSVPlanilha(){window.open("https://script.google.com/macros/s/AKfycbxZHtO1d7-EGufgny07nZXunXHqt9ix8oleH2mSvGEDQb_DzfOT6Uc5OUpgmOotV0Q0/exec?action=csv&t="+Date.now(),"_blank");}
+    function importarCSV(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{const rows=parseCSV(e.target.result);if(rows.length<2)return toastMsg("CSV sem dados.");const headers=rows[0].map(h=>normalizeHeader(h));const data=rows.slice(1).filter(r=>r.some(c=>String(c||"").trim()));state.resultados=data.map(row=>rowToVote(headers,row)).filter(v=>v.nome||v.placa);localStorage.setItem(STORAGE_RESULTS,JSON.stringify(state.resultados));renderResultados();toastMsg(state.resultados.length+" votos importados.");};reader.readAsText(file,"UTF-8");event.target.value="";}
+    function rowToVote(headers,row){const get=(...names)=>{for(const name of names){const idx=headers.indexOf(normalizeHeader(name));if(idx>=0)return String(row[idx]||"").trim();}return"";};return{data:get("Data da Votação","Data Votação","Data"),envio:get("Data/Hora do Envio","Data/Hora","Carimbo de data/hora"),nome:get("Nome Completo","Nome","Motorista"),placa:get("Placa"),tipo:get("Tipo de Veículo","Tipo Veículo","Veículo"),am:isSim(get("AM")),pm:isSim(get("PM")),sd:isSim(get("SD")),suporte:normalizarSuporte(get("Suporte")),obs:get("Observação","Observacao","Obs")};}
+    function loadResults(){try{state.resultados=JSON.parse(localStorage.getItem(STORAGE_RESULTS)||"[]");}catch(e){state.resultados=[]}renderResultados();}
+    function limparResultados(){if(!confirm("Deseja limpar a visualização importada? Isso não apaga a planilha."))return;state.resultados=[];localStorage.removeItem(STORAGE_RESULTS);renderResultados();toastMsg("Visualização zerada.");}
+    function renderResultados(){if(!document.getElementById("driverList"))return;const cycleSel=document.getElementById("filterCycle")?.value||"",vehicleSel=document.getElementById("filterVehicle")?.value||"",search=normalize(document.getElementById("searchResults")?.value||"");const all=state.resultados||[];metricTotal.textContent=all.length;metricAM.textContent=all.filter(v=>v.am).length;metricPM.textContent=all.filter(v=>v.pm).length;metricSD.textContent=all.filter(v=>v.sd).length;metricSuporteAM.textContent=all.filter(v=>v.suporte==="AM"||v.suporte==="Sim").length;metricSuportePM.textContent=all.filter(v=>v.suporte==="PM").length;let list=all.filter(v=>{if(vehicleSel&&v.tipo!==vehicleSel)return false;if(cycleSel==="AM"&&!v.am)return false;if(cycleSel==="PM"&&!v.pm)return false;if(cycleSel==="SD"&&!v.sd)return false;if(cycleSel==="SUPORTE_AM"&&!(v.suporte==="AM"||v.suporte==="Sim"))return false;if(cycleSel==="SUPORTE_PM"&&v.suporte!=="PM")return false;if(search&&!normalize(v.nome+" "+v.placa).includes(search))return false;return true;});if(!list.length){driverList.innerHTML=`<div class="info-box">Nenhum voto importado ou nenhum resultado encontrado para o filtro.</div>`;return}driverList.innerHTML=list.map(v=>`<div class="driver-card"><div class="driver-head"><strong>${escapeHtml(v.nome||"-")}</strong><span>${escapeHtml(v.placa||"-")}<br>${escapeHtml(v.tipo||"-")}</span></div><div class="chips"><span class="chip ${v.am?"":"no"}">AM: ${v.am?"Sim":"Não"}</span><span class="chip ${v.pm?"":"no"}">PM: ${v.pm?"Sim":"Não"}</span><span class="chip ${v.sd?"":"no"}">SD: ${v.sd?"Sim":"Não"}</span><span class="chip ${v.suporte==="Não"?"no":""}">Suporte: ${v.suporte}</span></div>${v.obs?`<div class="info-box" style="margin-bottom:10px">${escapeHtml(v.obs)}</div>`:""}<div class="copy-actions"><button onclick="copyText('${jsEscape(v.nome)}')">Copiar nome</button><button onclick="copyText('${jsEscape(v.placa)}')">Copiar placa</button><button onclick="copyText('${jsEscape((v.nome||'')+' - '+(v.placa||'')+' - '+(v.tipo||''))}')">Copiar tudo</button></div></div>`).join("");}
+    function copiarLista(tipo){const list=state.resultados.filter(v=>tipo==="AM"?v.am:tipo==="PM"?v.pm:tipo==="SD"?v.sd:tipo==="SUPORTE_AM"?(v.suporte==="AM"||v.suporte==="Sim"):tipo==="SUPORTE_PM"?v.suporte==="PM":true);if(!list.length)return toastMsg("Nenhum motorista nesta lista.");copyText(list.map((v,i)=>`${i+1}. ${v.nome} - ${v.placa} - ${v.tipo}`).join("\n"));}
+    function parseCSV(text){text=text.replace(/^\uFEFF/,"");const rows=[];let row=[],field="",quote=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&quote&&n==='"'){field+='"';i++;continue}if(c==='"'){quote=!quote;continue}if((c===","||c===";")&&!quote){row.push(field);field="";continue}if((c==="\n"||c==="\r")&&!quote){if(c==="\r"&&n==="\n")i++;row.push(field);rows.push(row);row=[];field="";continue}field+=c}if(field||row.length){row.push(field);rows.push(row)}return rows;}
+    function normalizeHeader(s){return normalize(String(s||"")).replace(/[^a-z0-9]/g,"")} function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()} function normalizarSuporte(v){
+      const t=normalize(v);
+      if(t==="am"||t.includes("suporteam")) return "AM";
+      if(t==="pm"||t.includes("suportepm")) return "PM";
+      if(["sim","s","yes","true","1","x"].includes(t)) return "Sim";
+      return "Não";
+    }
+    function isSim(v){return["sim","s","yes","true","1","x"].includes(normalize(v))} function firstName(name){return String(name||"").trim().split(/\s+/)[0]||"motorista"} function formatDateBR(date){return String(date.getDate()).padStart(2,"0")+"/"+String(date.getMonth()+1).padStart(2,"0")+"/"+date.getFullYear()} function toInputDate(br){const m=String(br||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+"-"+m[2]+"-"+m[1]:""} function formatInputDateBR(value){const [y,m,d]=value.split("-");return d+"/"+m+"/"+y} function copyText(text){navigator.clipboard.writeText(text||"").then(()=>toastMsg("Copiado.")).catch(()=>toastMsg("Não foi possível copiar."));} function toastMsg(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2600);} function escapeHtml(str){return String(str??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));} function jsEscape(str){return String(str??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g,"\\n").replace(/\r/g,"");}
+  </script>
+</body>
+</html>

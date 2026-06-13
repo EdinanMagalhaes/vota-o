@@ -1,0 +1,46 @@
+// COLE ESTE TRECHO NO SEU APPS SCRIPT
+// 1) Dentro da função doGet(e), adicione este bloco ANTES do return de ação inválida:
+//
+// if (action === "csv") {
+//   return csvResponse(gerarCsvVotos());
+// }
+//
+// 2) Depois cole as funções abaixo no final do arquivo:
+
+function gerarCsvVotos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("VOTOS");
+
+  if (!sheet) {
+    return "Erro,Aba VOTOS não encontrada";
+  }
+
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+
+  if (lastRow < 1 || lastCol < 1) {
+    return "Sem dados";
+  }
+
+  const values = sheet.getRange(1, 1, lastRow, lastCol).getDisplayValues();
+
+  return values
+    .map(row => row.map(valor => csvEscape(valor)).join(";"))
+    .join("\n");
+}
+
+function csvEscape(valor) {
+  const texto = String(valor ?? "");
+
+  if (texto.includes(";") || texto.includes('"') || texto.includes("\n") || texto.includes("\r")) {
+    return '"' + texto.replace(/"/g, '""') + '"';
+  }
+
+  return texto;
+}
+
+function csvResponse(texto) {
+  return ContentService
+    .createTextOutput(texto)
+    .setMimeType(ContentService.MimeType.CSV);
+}
